@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>DANZ OFC - Ultimate Streaming</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            background: #0a0a0a;
+            color: #fff;
+            min-height: 100vh;
+        }
+
+        .loading {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            gap: 20px;
+            z-index: 999;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid #333;
+            border-top-color: #e50914;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .header {
+            background: linear-gradient(180deg, #000 0%, #0a0a0a 100%);
+            padding: 20px 30px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 1px solid #333;
+        }
+
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .logo {
+            font-size: 32px;
+            font-weight: bold;
+            background: linear-gradient(135deg, #e50914, #ff6b6b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            cursor: pointer;
+        }
+
+        .search-box {
+            display: flex;
+            gap: 10px;
+            background: #1a1a1a;
+            padding: 8px 15px;
+            border-radius: 30px;
+            border: 1px solid #333;
+        }
+
+        .search-box input {
+            background: transparent;
+            border: none;
+            color: #fff;
+            padding: 8px;
+            width: 250px;
+            outline: none;
+        }
+
+        .search-box button {
+            background: #e50914;
+            border: none;
+            color: white;
+            padding: 8px 20px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 30px;
+        }
+
+        .category-tabs {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .tab-btn {
+            background: #1a1a1a;
+            border: 1px solid #333;
+            padding: 10px 20px;
+            border-radius: 30px;
+            color: #fff;
+            cursor: pointer;
+            transition: 0.3s;
+            font-size: 14px;
+        }
+
+        .tab-btn.active {
+            background: #e50914;
+            border-color: #e50914;
+        }
+
+        .movie-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 25px;
+        }
+
+        .movie-card {
+            background: #111;
+            border-radius: 12px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+            border: 1px solid #222;
+        }
+
+        .movie-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 15px 30px rgba(229,9,20,0.3);
+            border-color: #e50914;
+        }
+
+        .movie-poster {
+            width: 100%;
+            aspect-ratio: 2/3;
+            background: linear-gradient(135deg, #1a1a1a, #0a0a0a);
+            overflow: hidden;
+        }
+
+        .movie-poster img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.3s;
+        }
+
+        .movie-card:hover .movie-poster img {
+            transform: scale(1.05);
+        }
+
+        .movie-info {
+            padding: 12px;
+        }
+
+        .movie-title {
+            font-weight: bold;
+            font-size: 14px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .movie-year {
+            color: #888;
+            font-size: 12px;
+            margin-top: 5px;
+        }
+
+        .movie-rating {
+            color: #ffc107;
+            font-size: 12px;
+            margin-top: 5px;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.95);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            width: 90%;
+            max-width: 1000px;
+            background: #000;
+            border-radius: 16px;
+            overflow: hidden;
+            border: 1px solid #e50914;
+        }
+
+        .modal-header {
+            padding: 15px 20px;
+            background: #111;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h3 {
+            color: #e50914;
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            color: #fff;
+            font-size: 28px;
+            cursor: pointer;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+        }
+
+        .close-modal:hover {
+            background: #e50914;
+        }
+
+        .video-container {
+            position: relative;
+            padding-bottom: 56.25%;
+            height: 0;
+        }
+
+        .video-container iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+
+        .movie-detail {
+            padding: 20px;
+            background: #111;
+        }
+
+        .movie-detail p {
+            color: #ccc;
+            line-height: 1.6;
+        }
+
+        .alt-sources {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+
+        .alt-btn {
+            background: #222;
+            border: 1px solid #e50914;
+            padding: 6px 12px;
+            border-radius: 20px;
+            color: #fff;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .alt-btn:hover {
+            background: #e50914;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 30px;
+            border-top: 1px solid #222;
+            color: #666;
+            font-size: 14px;
+        }
+
+        @media (max-width: 768px) {
+            .movie-grid {
+                grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+                gap: 15px;
+            }
+            .search-box input {
+                width: 150px;
+            }
+            .tab-btn {
+                padding: 6px 12px;
+                font-size: 11px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="loading" id="loading">
+        <div class="spinner"></div>
+        <p>🎬 DANZ OFC - Loading...</p>
+    </div>
+
+    <div class="header">
+        <div class="header-content">
+            <div class="logo" onclick="location.reload()">🎬 DANZ<span style="color:#e50914;">OFC</span></div>
+            <div class="search-box">
+                <input type="text" id="searchInput" placeholder="Cari film...">
+                <button onclick="searchMovies()">Cari</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="category-tabs">
+            <button class="tab-btn active" onclick="switchCategory('popular')">🔥 POPULER</button>
+            <button class="tab-btn" onclick="switchCategory('action')">⚡ ACTION</button>
+            <button class="tab-btn" onclick="switchCategory('comedy')">😂 KOMEDI</button>
+            <button class="tab-btn" onclick="switchCategory('horror')">😱 HOROR</button>
+            <button class="tab-btn" onclick="switchCategory('scifi')">🚀 SCI-FI</button>
+            <button class="tab-btn" onclick="switchCategory('drama')">🎭 DRAMA</button>
+            <button class="tab-btn" onclick="switchCategory('indonesia')">🇮🇩 INDONESIA</button>
+            <button class="tab-btn" onclick="switchCategory('anime')">🎌 ANIME</button>
+        </div>
+        <div class="movie-grid" id="movieGrid"></div>
+    </div>
+
+    <div class="footer">
+        <p>🎬 <strong>DANZ OFC</strong> - Streaming Film Gratis | Powered by vidsrc.me & embed.su</p>
+        <p>⚡ Jika player error, klik sumber alternatif di bawah player</p>
+    </div>
+
+    <div id="movieModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalTitle">Judul Film</h3>
+                <button class="close-modal" onclick="closeModal()">×</button>
+            </div>
+            <div class="video-container">
+                <iframe id="movieIframe" src="" frameborder="0" allowfullscreen></iframe>
+            </div>
+            <div class="movie-detail">
+                <p id="modalSynopsis"></p>
+                <div class="alt-sources" id="altSources"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==================== DATABASE FILM LENGKAP ====================
+        const movies = {
+            popular: [
+                { id: 693134, title: "Dune: Part Two", year: 2024, rating: 8.7, embed: "https://vidsrc.me/embed/movie/693134", poster: "https://image.tmdb.org/t/p/w500/8b8R8l88Qje9dnbOE6h0jVr6S3b.jpg", synopsis: "Paul Atreides bersatu dengan Chani dan Fremen untuk membalas dendam pada para konspirator." },
+                { id: 872585, title: "Oppenheimer", year: 2023, rating: 8.5, embed: "https://vidsrc.me/embed/movie/872585", poster: "https://image.tmdb.org/t/p/w500/8Gxv8gSFCU0XGDykEGv7zR1n2ua.jpg", synopsis: "Kisah J. Robert Oppenheimer, bapak bom atom." },
+                { id: 569094, title: "Spider-Man: Across the Spider-Verse", year: 2023, rating: 8.6, embed: "https://vidsrc.me/embed/movie/569094", poster: "https://image.tmdb.org/t/p/w500/8Vt6mWEReuy4Of61Lnj5Xj704m8.jpg", synopsis: "Miles Morales bertualang melintasi multiverse." }
+            ],
+            action: [
+                { id: 575264, title: "Mission: Impossible - Dead Reckoning", year: 2023, rating: 8.1, embed: "https://vidsrc.me/embed/movie/575264", poster: "https://image.tmdb.org/t/p/w500/628Dep6AxEtDxjZoM78u8YsnjO9.jpg", synopsis: "Ethan Hunt menghadapi Entity, musuh AI yang mematikan." },
+                { id: 385687, title: "Fast X", year: 2023, rating: 7.2, embed: "https://vidsrc.me/embed/movie/385687", poster: "https://image.tmdb.org/t/p/w500/fiVW06jE7z9YnO4trhaMEdclSiC.jpg", synopsis: "Dom Toretto menghadapi Dante Reyes, anak dari penjahat yang pernah dikalahkannya." },
+                { id: 603692, title: "John Wick: Chapter 4", year: 2023, rating: 8.3, embed: "https://vidsrc.me/embed/movie/603692", poster: "https://image.tmdb.org/t/p/w500/vZloFAK7NmvMGKE7VkF5UHaz0I.jpg", synopsis: "John Wick melawan High Table demi kebebasan." }
+            ],
+            comedy: [
+                { id: 346698, title: "Barbie", year: 2023, rating: 7.8, embed: "https://vidsrc.me/embed/movie/346698", poster: "https://image.tmdb.org/t/p/w500/iuFNMS8U5cb6xfzi51Dbkovj7vM.jpg", synopsis: "Barbie dan Ken berpetualang di dunia nyata." },
+                { id: 502356, title: "The Super Mario Bros. Movie", year: 2023, rating: 7.4, embed: "https://vidsrc.me/embed/movie/502356", poster: "https://image.tmdb.org/t/p/w500/qNBAXBIQlnOThrVvA6mA2B5ggV6.jpg", synopsis: "Mario dan Luigi menyelamatkan Princess Peach." }
+            ],
+            horror: [
+                { id: 893723, title: "The Nun II", year: 2023, rating: 6.5, embed: "https://vidsrc.me/embed/movie/893723", poster: "https://image.tmdb.org/t/p/w500/5gzzkR7y3hnY8AD1wXjCnVlHba5.jpg", synopsis: "Suster Irene kembali menghadapi Valak di Prancis." },
+                { id: 1003579, title: "Five Nights at Freddy's", year: 2023, rating: 6.9, embed: "https://vidsrc.me/embed/movie/1003579", poster: "https://image.tmdb.org/t/p/w500/7BvXh3Jq6hK9Q8qQy2qZwFqXv5.jpg", synopsis: "Penjaga keamanan menghadapi animatronik yang hidup." }
+            ],
+            scifi: [
+                { id: 157336, title: "Interstellar", year: 2014, rating: 8.6, embed: "https://vidsrc.me/embed/movie/157336", poster: "https://image.tmdb.org/t/p/w500/gEU2QniE6E77NI6lCU6MxlNBvIx.jpg", synopsis: "Perjalanan luar angkasa mencari planet baru untuk kelangsungan hidup manusia." },
+                { id: 335984, title: "Blade Runner 2049", year: 2017, rating: 8.0, embed: "https://vidsrc.me/embed/movie/335984", poster: "https://image.tmdb.org/t/p/w500/gajvyDFcgIGcGj8cE7W2l7qVp1.jpg", synopsis: "Pencarian replicant yang hilang mengungkap rahasia besar." },
+                { id: 299534, title: "Avengers: Endgame", year: 2019, rating: 8.4, embed: "https://vidsrc.me/embed/movie/299534", poster: "https://image.tmdb.org/t/p/w500/or06FN3Dka5tukK1e9sl16pB3iy.jpg", synopsis: "Para Avengers berusaha membalikkan peristiwa Infinity War." }
+            ],
+            drama: [
+                { id: 475557, title: "Joker", year: 2019, rating: 8.5, embed: "https://vidsrc.me/embed/movie/475557", poster: "https://image.tmdb.org/t/p/w500/udDclJoHjfjb8Ekgsd4FDteOkCU.jpg", synopsis: "Arthur Fleck berubah menjadi ikon kekacauan di Gotham." },
+                { id: 496243, title: "Parasite", year: 2019, rating: 8.6, embed: "https://vidsrc.me/embed/movie/496243", poster: "https://image.tmdb.org/t/p/w500/7IiTTgloJzvGI1TAYymCfbfl3vT.jpg", synopsis: "Kisah keluarga miskin yang menyusup ke rumah kaya." },
+                { id: 19404, title: "The Pursuit of Happyness", year: 2006, rating: 8.0, embed: "https://vidsrc.me/embed/movie/19404", poster: "https://image.tmdb.org/t/p/w500/8WWD2qWfQFZRIUCW8W3qYqW8W.jpg", synopsis: "Kisah inspiratif seorang ayah yang berjuang untuk keluarganya." }
+            ],
+            indonesia: [
+                { id: 790001, title: "KKN di Desa Penari", year: 2022, rating: 7.2, embed: "https://vidsrc.me/embed/movie/790001", poster: "https://image.tmdb.org/t/p/w500/8kC0lQqY0XqQqQqQqQqQqQqQq.jpg", synopsis: "Mahasiswa KKN mengalami kejadian mistis di desa terpencil." },
+                { id: 828764, title: "Pengabdi Setan 2", year: 2022, rating: 7.5, embed: "https://vidsrc.me/embed/movie/828764", poster: "https://image.tmdb.org/t/p/w500/8qY1XqY1XqY1XqY1XqY1XqY1Xq.jpg", synopsis: "Rini dan keluarganya pindah ke rumah susah yang angker." },
+                { id: 799143, title: "Sri Asih", year: 2022, rating: 6.8, embed: "https://vidsrc.me/embed/movie/799143", poster: "https://image.tmdb.org/t/p/w500/8qY1XqY1XqY1XqY1XqY1XqY1Xq.jpg", synopsis: "Superhero wanita Indonesia pertama." }
+            ],
+            anime: [
+                { id: 385128, title: "Suzume no Tojimari", year: 2022, rating: 8.2, embed: "https://vidsrc.me/embed/movie/385128", poster: "https://image.tmdb.org/t/p/w500/6tB0r9XqY1XqY1XqY1XqY1XqY1.jpg", synopsis: "Suzume berpetualang menutup pintu-pintu bencana." },
+                { id: 440472, title: "The First Slam Dunk", year: 2022, rating: 8.5, embed: "https://vidsrc.me/embed/movie/440472", poster: "https://image.tmdb.org/t/p/w500/6tB0r9XqY1XqY1XqY1XqY1XqY1.jpg", synopsis: "Film animasi dari manga Slam Dunk." },
+                { id: 829280, title: "Demon Slayer: To the Swordsmith Village", year: 2023, rating: 8.0, embed: "https://vidsrc.me/embed/movie/829280", poster: "https://image.tmdb.org/t/p/w500/6tB0r9XqY1XqY1XqY1XqY1XqY1.jpg", synopsis: "Tanjiro melanjutkan misi ke desa pandai besi." },
+                { id: 99861, title: "Your Name (Kimi no Na wa)", year: 2016, rating: 8.9, embed: "https://vidsrc.me/embed/movie/99861", poster: "https://image.tmdb.org/t/p/w500/q719jXXEzOoYaps6babgTnONP0.jpg", synopsis: "Dua remaja yang terhubung secara misterius." },
+                { id: 920, title: "Spirited Away", year: 2001, rating: 8.6, embed: "https://vidsrc.me/embed/movie/920", poster: "https://image.tmdb.org/t/p/w500/39wmItIWsg5sZMyRUHLkWBcuVCM.jpg", synopsis: "Chihiro terperangkap di dunia roh." }
+            ]
+        };
+
+        let currentCategory = 'popular';
+        let currentMovie = null;
+
+        function renderMovies(category) {
+            const grid = document.getElementById('movieGrid');
+            const movieList = movies[category] || movies.popular;
+            
+            grid.innerHTML = movieList.map(movie => `
+                <div class="movie-card" onclick="playMovie(${movie.id}, '${movie.title.replace(/'/g, "\\'")}', '${movie.synopsis.replace(/'/g, "\\'")}')">
+                    <div class="movie-poster">
+                        <img src="${movie.poster}" alt="${movie.title}" onerror="this.src='https://via.placeholder.com/300x450?text=${encodeURIComponent(movie.title)}'">
+                    </div>
+                    <div class="movie-info">
+                        <div class="movie-title">${movie.title}</div>
+                        <div class="movie-year">${movie.year}</div>
+                        <div class="movie-rating">⭐ ${movie.rating}/10</div>
+                    </div>
+                </div>
+            `).join('');
+            
+            setTimeout(() => {
+                document.getElementById('loading').style.display = 'none';
+            }, 500);
+        }
+
+        function switchCategory(category) {
+            currentCategory = category;
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            renderMovies(category);
+        }
+
+        function searchMovies() {
+            const query = document.getElementById('searchInput').value.toLowerCase().trim();
+            if (!query) {
+                renderMovies(currentCategory);
+                return;
+            }
+
+            const allMovies = [
+                ...movies.popular, ...movies.action, ...movies.comedy, 
+                ...movies.horror, ...movies.scifi, ...movies.drama, 
+                ...movies.indonesia, ...movies.anime
+            ];
+            const results = allMovies.filter(m => m.title.toLowerCase().includes(query));
+            
+            const grid = document.getElementById('movieGrid');
+            if (results.length > 0) {
+                grid.innerHTML = results.map(movie => `
+                    <div class="movie-card" onclick="playMovie(${movie.id}, '${movie.title.replace(/'/g, "\\'")}', '${movie.synopsis.replace(/'/g, "\\'")}')">
+                        <div class="movie-poster">
+                            <img src="${movie.poster}" alt="${movie.title}" onerror="this.src='https://via.placeholder.com/300x450?text=${encodeURIComponent(movie.title)}'">
+                        </div>
+                        <div class="movie-info">
+                            <div class="movie-title">${movie.title}</div>
+                            <div class="movie-year">${movie.year}</div>
+                            <div class="movie-rating">⭐ ${movie.rating}/10</div>
+                        </div>
+                    </div>
+                `).join('');
+            } else {
+                grid.innerHTML = '<p style="color:#888; text-align:center; grid-column:1/-1;">😢 Film tidak ditemukan. Coba kata kunci lain!</p>';
+            }
+        }
+
+        fu
