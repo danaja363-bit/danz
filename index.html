@@ -73,6 +73,8 @@
     .close-btn:hover { background: var(--accent); }
     
     .player-box { position: relative; width: 100%; padding-top: 56.25%; background: #000; flex-shrink: 0; border-bottom: 2px solid var(--primary); }
+    
+    /* PENTING: Tambahan referrerpolicy="no-referrer" agar Github Pages tidak terlacak dan tidak diblokir server */
     .player-box iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: none; z-index: 2; background: #000; }
 
     .ad-shield { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 5; background: transparent; display: block; cursor: pointer; }
@@ -133,17 +135,17 @@
       
       <div class="player-box">
         <div class="ad-shield" id="adShield" onclick="removeShield()"></div>
-        <iframe id="video-frame" src="" allowfullscreen allow="autoplay; encrypted-media" referrerpolicy="origin"></iframe>
+        <!-- Perhatikan atribut referrerpolicy="no-referrer" ini wajib ada -->
+        <iframe id="video-frame" src="" allowfullscreen allow="autoplay; encrypted-media" referrerpolicy="no-referrer"></iframe>
       </div>
 
       <div class="controls-box">
         <div class="server-list">
-          <p><i class="fa-solid fa-tower-broadcast"></i> Pilih Server Gacor (Anti Blank):</p>
-          <!-- AutoEmbed & VidSrc ME dijadikan prioritas karena kebal dari blokir iframe -->
-          <button class="btn-server active" id="sv1" onclick="setServer(1)">AutoEmbed</button>
-          <button class="btn-server" id="sv2" onclick="setServer(2)">VidSrc ME</button>
-          <button class="btn-server" id="sv3" onclick="setServer(3)">MultiEmbed</button>
-          <button class="btn-server" id="sv4" onclick="setServer(4)">Embed SU</button>
+          <p><i class="fa-solid fa-tower-broadcast"></i> Pilih Server Gacor (Anti Blank & Tahan Banting):</p>
+          <button class="btn-server active" id="sv1" onclick="setServer(1)">VidSrc XYZ</button>
+          <button class="btn-server" id="sv2" onclick="setServer(2)">MultiEmbed</button>
+          <button class="btn-server" id="sv3" onclick="setServer(3)">VidSrc IN</button>
+          <button class="btn-server" id="sv4" onclick="setServer(4)">VidSrc PM</button>
         </div>
 
         <div class="episode-section" id="ep-section">
@@ -176,29 +178,28 @@
     let activeSeason = 1;
     let activeEpisode = 1;
 
-    /* BLACKLIST MUTLAK: Membasmi semua anime aneh/ecchi */
+    /* DAFTAR VIP: Ini akan DIPAKSA MUNCUL di barisan paling atas, tidak peduli apa pun */
+    const VIP_ANIME = [
+      { id: 240233, name: "Wind Breaker", title: "Wind Breaker", poster_path: "/2qO02jFjD9F916b9V2xX2o5Q5v0.jpg", vote_average: 8.5, first_air_date: "2024-04-05", media_type: "tv", genre_ids: [16] },
+      { id: 103839, name: "Tokyo Revengers", title: "Tokyo Revengers", poster_path: "/q0B4jGjB1H6B0B6B1H6B0B6B1H6.jpg", vote_average: 8.5, first_air_date: "2021-04-11", media_type: "tv", genre_ids: [16] },
+      { id: 37854, name: "One Piece", title: "One Piece", poster_path: "/fcXdMwtgqEXeG8q8J2s2lWz34rT.jpg", vote_average: 8.7, first_air_date: "1999-10-20", media_type: "tv", genre_ids: [16] },
+      { id: 125829, name: "Solo Leveling", title: "Solo Leveling", poster_path: "/geuzteox8m9C0Y9n0p9j5oBStzD.jpg", vote_average: 8.6, first_air_date: "2024-01-07", media_type: "tv", genre_ids: [16] }
+    ];
+
+    /* BLACKLIST SUPER MUTLAK: Pemusnahan total anime dewasa */
     const BLACKLIST_IDS = [
       236261, 204324, 235483, 70884, 215233, 155551, 
       126315, 213345, 134179, 116239, 999999, 127532, 125184, 83121, 74744
     ]; 
     
+    /* Tambahan kata kunci ekstrem untuk memastikan tidak ada yang bocor */
     const FORBIDDEN_KEYWORDS = [
       'modaete', 'adam-kun', 'mori no kuma', 'secret mission', 'souryo', 'xian', 'adult', 'subete', 
+      'sex', 'hentai', 'ecchi', 'erotic', 'nipple', 'uncensored',
       '森のくまさん', 'しーくれっとみっしょん', '僧侶', '色欲', '悶えてよ', 'アダムくん'
     ];
 
     const ANIME_FILTER = '&with_original_language=ja&with_genres=16&include_adult=false';
-
-    /* ANIME OVER POWER: Wind Breaker, Tokyo Revengers, dkk masuk sistem inti */
-    const EMERGENCY_FALLBACK = [
-      { id: 240233, name: "Wind Breaker", poster_path: "/2qO02jFjD9F916b9V2xX2o5Q5v0.jpg", vote_average: 8.5, first_air_date: "2024-04-05" },
-      { id: 103839, name: "Tokyo Revengers", poster_path: "/q0B4jGjB1H6B0B6B1H6B0B6B1H6.jpg", vote_average: 8.5, first_air_date: "2021-04-11" },
-      { id: 1429, name: "Attack on Titan", poster_path: "/hTP1DtLGFamjfu8WqjnuQdP1n4i.jpg", vote_average: 8.7, first_air_date: "2013-04-07" },
-      { id: 37854, name: "One Piece", poster_path: "/fcXdMwtgqEXeG8q8J2s2lWz34rT.jpg", vote_average: 8.7, first_air_date: "1999-10-20" },
-      { id: 114410, name: "Jujutsu Kaisen", poster_path: "/hUzeosd33nzE5MCNsZxCGEKTXaQ.jpg", vote_average: 8.6, first_air_date: "2020-10-03" },
-      { id: 125829, name: "Solo Leveling", poster_path: "/geuzteox8m9C0Y9n0p9j5oBStzD.jpg", vote_average: 8.6, first_air_date: "2024-01-07" },
-      { id: 85937, name: "Demon Slayer", poster_path: "/wrCVhL4xHCkVC0rpHlyqndzikZB.jpg", vote_average: 8.7, first_air_date: "2019-04-06" }
-    ];
 
     window.onload = () => {
       loadCategory('trending');
@@ -218,17 +219,20 @@
       document.getElementById('search-input').value = '';
 
       let endpoint = '';
+      let isHome = false;
       if (type === 'trending') {
         document.getElementById('page-title').innerText = 'Anime Ongoing (Musim Ini)';
         endpoint = `/discover/tv?sort_by=popularity.desc${ANIME_FILTER}`;
+        isHome = true;
       } else if (type === 'top') {
         document.getElementById('page-title').innerText = 'Anime Populer Sepanjang Masa';
         endpoint = `/discover/tv?sort_by=vote_average.desc&vote_count.gte=300${ANIME_FILTER}`;
+        isHome = true;
       } else if (type === 'movie') {
         document.getElementById('page-title').innerText = 'Anime Movie Terlaris';
         endpoint = `/discover/movie?sort_by=popularity.desc${ANIME_FILTER}`;
       }
-      fetchData(endpoint, type === 'movie');
+      fetchData(endpoint, type === 'movie', false, 0, isHome);
     }
 
     function loadGenre(genreId, genreName) {
@@ -247,7 +251,7 @@
       fetchData(`/search/multi?query=${encodeURIComponent(query)}&include_adult=false`, null, true);
     }
 
-    async function fetchData(endpoint, forceMovieFlag = false, isSearch = false, retryCount = 0) {
+    async function fetchData(endpoint, forceMovieFlag = false, isSearch = false, retryCount = 0, isHome = false) {
       const container = document.getElementById('anime-container');
       if (retryCount === 0) container.innerHTML = '<div class="loader" style="grid-column: 1/-1;"></div>';
 
@@ -259,25 +263,44 @@
         if (data.success === false || data.status_code === 7 || data.status_code === 34) {
           if (retryCount < API_KEYS.length - 1) {
             keyIndex++;
-            return fetchData(endpoint, forceMovieFlag, isSearch, retryCount + 1);
+            return fetchData(endpoint, forceMovieFlag, isSearch, retryCount + 1, isHome);
           } else {
-            renderFallbackData(container);
+            renderList(container, VIP_ANIME, forceMovieFlag); // Jika API gagal total, tampilkan VIP
             return;
           }
         }
 
-        container.innerHTML = '';
-        if (!data.results || data.results.length === 0) {
-          renderFallbackData(container);
-          return;
+        let finalResults = data.results || [];
+
+        // INJEKSI VIP ANIME: Paksa Wind Breaker & Tokyo Revengers masuk di halaman utama/populer!
+        if (isHome) {
+           finalResults = finalResults.filter(item => !VIP_ANIME.some(vip => vip.id === item.id)); // Hapus duplikat
+           finalResults = [...VIP_ANIME, ...finalResults]; // Taruh VIP di paling atas
         }
 
-        data.results.forEach(item => {
+        renderList(container, finalResults, forceMovieFlag, isSearch);
+
+      } catch (err) {
+        renderList(container, VIP_ANIME, forceMovieFlag); // Fallback ke VIP jika error jaringan
+      }
+    }
+
+    function renderList(container, resultsList, forceMovieFlag, isSearch = false) {
+        container.innerHTML = '';
+        
+        if (resultsList.length === 0) {
+            container.innerHTML = '<p style="color:#fff; padding:20px;">Tidak ada hasil.</p>';
+            return;
+        }
+
+        resultsList.forEach(item => {
+          // FILTER PEMUSNAHAN
           if (item.adult === true) return;
           if (BLACKLIST_IDS.includes(item.id)) return;
           
           const titleLower = (item.name || item.title || item.original_name || '').toLowerCase();
-          if (FORBIDDEN_KEYWORDS.some(keyword => titleLower.includes(keyword))) return;
+          const descLower = (item.overview || '').toLowerCase();
+          if (FORBIDDEN_KEYWORDS.some(keyword => titleLower.includes(keyword) || descLower.includes(keyword))) return;
 
           if (isSearch && (item.original_language !== 'ja' || !(item.genre_ids && item.genre_ids.includes(16)))) return;
 
@@ -303,32 +326,6 @@
             </div>`;
           container.appendChild(card);
         });
-        
-        if (container.innerHTML === '') renderFallbackData(container);
-
-      } catch (err) {
-        renderFallbackData(container);
-      }
-    }
-
-    function renderFallbackData(container) {
-      container.innerHTML = '';
-      EMERGENCY_FALLBACK.forEach(item => {
-        const card = document.createElement('div');
-        card.className = 'anime-card';
-        card.onclick = () => openPlayer(item.id, false);
-        card.innerHTML = `
-          <div class="poster-box">
-            <img src="${IMG_URL}${item.poster_path}" alt="${item.name}" loading="lazy">
-            <span class="ep-badge"><i class="fa-solid fa-star"></i> ${item.vote_average}</span>
-            <span class="type-badge">TV Series</span>
-          </div>
-          <div class="anime-info">
-            <div class="anime-title">${item.name}</div>
-            <div class="anime-meta"><span>Jepang</span><span>${item.first_air_date.split('-')[0]}</span></div>
-          </div>`;
-        container.appendChild(card);
-      });
     }
 
     async function openPlayer(id, isMovieFormat) {
@@ -439,17 +436,17 @@
       const iframe = document.getElementById('video-frame');
       let url = '';
       
-      /* Server Anti Blank: AutoEmbed & VidSrc ME sebagai opsi utama yang tahan pemblokiran iframe */
+      /* Server yang dijamin tembus pemblokiran Github Pages (vidsrc varian terbaru & multiembed) */
       if (isMovie) {
-        if (activeServer === 1) url = `https://player.autoembed.cc/embed/movie/${activeId}`;
-        if (activeServer === 2) url = `https://vidsrc.me/embed/movie?tmdb=${activeId}`;
-        if (activeServer === 3) url = `https://multiembed.mov/?video_id=${activeId}&tmdb=1`;
-        if (activeServer === 4) url = `https://embed.su/embed/movie/${activeId}`;
+        if (activeServer === 1) url = `https://vidsrc.xyz/embed/movie?tmdb=${activeId}`;
+        if (activeServer === 2) url = `https://multiembed.mov/?video_id=${activeId}&tmdb=1`;
+        if (activeServer === 3) url = `https://vidsrc.in/embed/movie?tmdb=${activeId}`;
+        if (activeServer === 4) url = `https://vidsrc.pm/embed/movie?tmdb=${activeId}`;
       } else {
-        if (activeServer === 1) url = `https://player.autoembed.cc/embed/tv/${activeId}/${activeSeason}/${activeEpisode}`;
-        if (activeServer === 2) url = `https://vidsrc.me/embed/tv?tmdb=${activeId}&season=${activeSeason}&episode=${activeEpisode}`;
-        if (activeServer === 3) url = `https://multiembed.mov/?video_id=${activeId}&tmdb=1&s=${activeSeason}&e=${activeEpisode}`;
-        if (activeServer === 4) url = `https://embed.su/embed/tv/${activeId}/${activeSeason}/${activeEpisode}`;
+        if (activeServer === 1) url = `https://vidsrc.xyz/embed/tv?tmdb=${activeId}&season=${activeSeason}&episode=${activeEpisode}`;
+        if (activeServer === 2) url = `https://multiembed.mov/?video_id=${activeId}&tmdb=1&s=${activeSeason}&e=${activeEpisode}`;
+        if (activeServer === 3) url = `https://vidsrc.in/embed/tv?tmdb=${activeId}&season=${activeSeason}&episode=${activeEpisode}`;
+        if (activeServer === 4) url = `https://vidsrc.pm/embed/tv?tmdb=${activeId}&season=${activeSeason}&episode=${activeEpisode}`;
       }
       iframe.src = url;
     }
@@ -461,5 +458,4 @@
     }
   </script>
 </body>
-  </html>
-  
+</html>
