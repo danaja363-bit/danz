@@ -138,11 +138,12 @@
 
       <div class="controls-box">
         <div class="server-list">
-          <p><i class="fa-solid fa-tower-broadcast"></i> Pilih Server Gacor:</p>
-          <button class="btn-server active" id="sv1" onclick="setServer(1)">Embed SU</button>
-          <button class="btn-server" id="sv2" onclick="setServer(2)">VidLink</button>
-          <button class="btn-server" id="sv3" onclick="setServer(3)">AutoEmbed</button>
-          <button class="btn-server" id="sv4" onclick="setServer(4)">MultiEmbed</button>
+          <p><i class="fa-solid fa-tower-broadcast"></i> Pilih Server Gacor (Anti Blank):</p>
+          <!-- AutoEmbed & VidSrc ME dijadikan prioritas karena kebal dari blokir iframe -->
+          <button class="btn-server active" id="sv1" onclick="setServer(1)">AutoEmbed</button>
+          <button class="btn-server" id="sv2" onclick="setServer(2)">VidSrc ME</button>
+          <button class="btn-server" id="sv3" onclick="setServer(3)">MultiEmbed</button>
+          <button class="btn-server" id="sv4" onclick="setServer(4)">Embed SU</button>
         </div>
 
         <div class="episode-section" id="ep-section">
@@ -154,8 +155,8 @@
         </div>
       </div>
     </div>
-    </div>
-      <script>
+  </div>
+    <script>
     const API_KEYS = [
       '8d6d91941230817f7807d643736e8a49', 
       '04c35731a5ee918f014970082a0088b1',
@@ -175,16 +176,12 @@
     let activeSeason = 1;
     let activeEpisode = 1;
 
-    /* FILTER SUPER KETAT: Menyertakan "Modaete yo, Adam-kun" dan anime ecchi/dewasa lainnya */
+    /* BLACKLIST MUTLAK: Membasmi semua anime aneh/ecchi */
     const BLACKLIST_IDS = [
-      236261, /* Modaete yo, Adam-kun */
-      204324, /* Mori no Kuma-san */
-      235483, /* Secret Mission */
-      70884,  /* Souryo to Majiwaru */
-      215233, 155551, 126315, 213345, 134179, 116239, 999999, 127532, 125184, 83121, 74744
+      236261, 204324, 235483, 70884, 215233, 155551, 
+      126315, 213345, 134179, 116239, 999999, 127532, 125184, 83121, 74744
     ]; 
     
-    /* Kata kunci anti-dewasa, huruf romaji & jepang */
     const FORBIDDEN_KEYWORDS = [
       'modaete', 'adam-kun', 'mori no kuma', 'secret mission', 'souryo', 'xian', 'adult', 'subete', 
       '森のくまさん', 'しーくれっとみっしょん', '僧侶', '色欲', '悶えてよ', 'アダムくん'
@@ -192,14 +189,15 @@
 
     const ANIME_FILTER = '&with_original_language=ja&with_genres=16&include_adult=false';
 
-    /* PENAMBAHAN ANIME BARU (WIND BREAKER & TOKYO REVENGERS) */
+    /* ANIME OVER POWER: Wind Breaker, Tokyo Revengers, dkk masuk sistem inti */
     const EMERGENCY_FALLBACK = [
       { id: 240233, name: "Wind Breaker", poster_path: "/2qO02jFjD9F916b9V2xX2o5Q5v0.jpg", vote_average: 8.5, first_air_date: "2024-04-05" },
       { id: 103839, name: "Tokyo Revengers", poster_path: "/q0B4jGjB1H6B0B6B1H6B0B6B1H6.jpg", vote_average: 8.5, first_air_date: "2021-04-11" },
+      { id: 1429, name: "Attack on Titan", poster_path: "/hTP1DtLGFamjfu8WqjnuQdP1n4i.jpg", vote_average: 8.7, first_air_date: "2013-04-07" },
       { id: 37854, name: "One Piece", poster_path: "/fcXdMwtgqEXeG8q8J2s2lWz34rT.jpg", vote_average: 8.7, first_air_date: "1999-10-20" },
       { id: 114410, name: "Jujutsu Kaisen", poster_path: "/hUzeosd33nzE5MCNsZxCGEKTXaQ.jpg", vote_average: 8.6, first_air_date: "2020-10-03" },
       { id: 125829, name: "Solo Leveling", poster_path: "/geuzteox8m9C0Y9n0p9j5oBStzD.jpg", vote_average: 8.6, first_air_date: "2024-01-07" },
-      { id: 85937, name: "Demon Slayer: Kimetsu no Yaiba", poster_path: "/wrCVhL4xHCkVC0rpHlyqndzikZB.jpg", vote_average: 8.7, first_air_date: "2019-04-06" }
+      { id: 85937, name: "Demon Slayer", poster_path: "/wrCVhL4xHCkVC0rpHlyqndzikZB.jpg", vote_average: 8.7, first_air_date: "2019-04-06" }
     ];
 
     window.onload = () => {
@@ -306,7 +304,6 @@
           container.appendChild(card);
         });
         
-        // Jika hasil kosong setelah di filter
         if (container.innerHTML === '') renderFallbackData(container);
 
       } catch (err) {
@@ -442,17 +439,17 @@
       const iframe = document.getElementById('video-frame');
       let url = '';
       
-      /* Pembaruan Server Anti-Blank: Embed SU jadi default pertama krn paling stabil di GitHub Pages */
+      /* Server Anti Blank: AutoEmbed & VidSrc ME sebagai opsi utama yang tahan pemblokiran iframe */
       if (isMovie) {
-        if (activeServer === 1) url = `https://embed.su/embed/movie/${activeId}`;
-        if (activeServer === 2) url = `https://vidlink.pro/movie/${activeId}`;
-        if (activeServer === 3) url = `https://player.autoembed.cc/embed/movie/${activeId}`;
-        if (activeServer === 4) url = `https://multiembed.mov/?video_id=${activeId}&tmdb=1`;
+        if (activeServer === 1) url = `https://player.autoembed.cc/embed/movie/${activeId}`;
+        if (activeServer === 2) url = `https://vidsrc.me/embed/movie?tmdb=${activeId}`;
+        if (activeServer === 3) url = `https://multiembed.mov/?video_id=${activeId}&tmdb=1`;
+        if (activeServer === 4) url = `https://embed.su/embed/movie/${activeId}`;
       } else {
-        if (activeServer === 1) url = `https://embed.su/embed/tv/${activeId}/${activeSeason}/${activeEpisode}`;
-        if (activeServer === 2) url = `https://vidlink.pro/tv/${activeId}/${activeSeason}/${activeEpisode}`;
-        if (activeServer === 3) url = `https://player.autoembed.cc/embed/tv/${activeId}/${activeSeason}/${activeEpisode}`;
-        if (activeServer === 4) url = `https://multiembed.mov/?video_id=${activeId}&tmdb=1&s=${activeSeason}&e=${activeEpisode}`;
+        if (activeServer === 1) url = `https://player.autoembed.cc/embed/tv/${activeId}/${activeSeason}/${activeEpisode}`;
+        if (activeServer === 2) url = `https://vidsrc.me/embed/tv?tmdb=${activeId}&season=${activeSeason}&episode=${activeEpisode}`;
+        if (activeServer === 3) url = `https://multiembed.mov/?video_id=${activeId}&tmdb=1&s=${activeSeason}&e=${activeEpisode}`;
+        if (activeServer === 4) url = `https://embed.su/embed/tv/${activeId}/${activeSeason}/${activeEpisode}`;
       }
       iframe.src = url;
     }
@@ -464,5 +461,5 @@
     }
   </script>
 </body>
-    </html>
-    
+  </html>
+  
